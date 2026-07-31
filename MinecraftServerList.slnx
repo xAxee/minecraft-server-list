@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/backend/" />
+  <Folder Name="/backend/src/">
+    <Project Path="backend/src/MinecraftServerList.Api/MinecraftServerList.Api.csproj" />
+    <Project Path="backend/src/MinecraftServerList.Application/MinecraftServerList.Application.csproj" />
+    <Project Path="backend/src/MinecraftServerList.Domain/MinecraftServerList.Domain.csproj" />
+    <Project Path="backend/src/MinecraftServerList.Infrastructure/MinecraftServerList.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/MinecraftServerList.UnitTests/MinecraftServerList.UnitTests.csproj" />
+  </Folder>
+</Solution>
