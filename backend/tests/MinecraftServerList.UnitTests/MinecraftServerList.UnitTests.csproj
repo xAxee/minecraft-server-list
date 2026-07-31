@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\MinecraftServerList.Application\MinecraftServerList.Application.csproj" />
     <ProjectReference Include="..\..\src\MinecraftServerList.Domain\MinecraftServerList.Domain.csproj" />
+    <ProjectReference Include="..\..\src\MinecraftServerList.Infrastructure\MinecraftServerList.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
