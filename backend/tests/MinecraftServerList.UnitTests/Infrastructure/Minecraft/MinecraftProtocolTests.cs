@@ -99,4 +99,57 @@ public class MinecraftProtocolTests
         await Assert.ThrowsAsync<EndOfStreamException>(
             () => MinecraftProtocolReader.ReadVarIntAsync(stream));
     }
+
+    [Theory]
+    [InlineData(0, new byte[] { }, new byte[] { 0x01, 0x00 })]
+    [InlineData(0, new byte[] { 0x01, 0x02 }, new byte[] { 0x03, 0x00, 0x01, 0x02 })]
+    [InlineData(255, new byte[] { 0xAA, 0xBB }, new byte[] { 0x04, 0xFF, 0x01, 0xAA, 0xBB })]
+    public void WritePacket_ShouldWriteExpectedBytes(
+        int packetId,
+        byte[] payload,
+        byte[] expected)
+    {
+        using var stream = new MemoryStream();
+
+        MinecraftProtocolWriter.WritePacket(stream, packetId, payload);
+
+        Assert.Equal(expected, stream.ToArray());
+    }
+
+    [Theory]
+    [InlineData(0, new byte[] { }, new byte[] { 0x01, 0x00 })]
+    [InlineData(0, new byte[] { 0x01, 0x02 }, new byte[] { 0x03, 0x00, 0x01, 0x02 })]
+    [InlineData(255, new byte[] { 0xAA, 0xBB }, new byte[] { 0x04, 0xFF, 0x01, 0xAA, 0xBB })]
+    public async Task ReadPacketAsync_ShouldReadExpectedPacket(
+        int expectedPacketId,
+        byte[] expectedPayload,
+        byte[] bytes)
+    {
+        using var stream = new MemoryStream(bytes);
+
+        var packet = await MinecraftProtocolReader.ReadPacketAsync(stream);
+
+        Assert.Equal(expectedPacketId, packet.Id);
+        Assert.Equal(expectedPayload, packet.Payload);
+    }
+
+    [Fact]
+    public void WritePacket_WhenPacketExceedsLimit_ShouldThrow()
+    {
+        using var stream = new MemoryStream();
+        var payload = new byte[MinecraftProtocolDefines.MaxPacketLength];
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => MinecraftProtocolWriter.WritePacket(stream, 0, payload));
+    }
+
+    [Fact]
+    public async Task ReadPacketAsync_WhenPacketExceedsLimit_ShouldThrow()
+    {
+        using var stream = new MemoryStream(
+            new byte[] { 0x80, 0x80, 0x80, 0x01 });
+
+        await Assert.ThrowsAsync<InvalidDataException>(
+            () => MinecraftProtocolReader.ReadPacketAsync(stream));
+    }
 }
