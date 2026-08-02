@@ -1,0 +1,11 @@
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--p-surface-50);
+  color: var(--p-text-color);
+  font-family: var(--p-font-family);
+}
