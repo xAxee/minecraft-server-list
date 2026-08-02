@@ -1,0 +1,9 @@
+info:
+  name: ServersEndpoint
+  type: folder
+  seq: 1
+
+request:
+  variables:
+    - name: baseUrl
+      value: http://localhost:5236
