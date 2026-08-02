@@ -6,4 +6,4 @@ info:
 request:
   variables:
     - name: baseUrl
-      value: http://localhost:5236/
+      value: http://localhost:5236
