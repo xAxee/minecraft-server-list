@@ -1,0 +1,28 @@
+opencollection: 1.0.0
+
+info:
+  name: Minecraft Server List API
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+    openapi:
+      - sourceUrl: http://localhost:5236/openapi/v1.json
+        groupBy: tags
+        lastSyncDate: 2026-08-02T11:31:20.851Z
+        specHash: 4b1986a319f297328b5356550e1f4490
+        autoCheck: true
+        autoCheckInterval: 5
