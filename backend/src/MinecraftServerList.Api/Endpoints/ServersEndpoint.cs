@@ -15,6 +15,7 @@ public static class ServersEndpoint
         group.MapPost("", CreateServerAsync);
         group.MapGet("", GetAllServersAsync);
         group.MapGet("/{ip}", GetServerByIpAsync);
+        group.MapPost("/{id}/refresh", RefreshServerAsync);
 
         return endpoints;
     }
@@ -53,6 +54,16 @@ public static class ServersEndpoint
     private static async Task<IResult> GetServerByIpAsync(string ip, IServersService serversService)
     {
         var result = await serversService.GetServerByIpAsync(ip);
+        return result.IsFailed
+            ? result.ToErrorResponse()
+            : Results.Ok(result.Value);
+    }
+
+    private static async Task<IResult> RefreshServerAsync(
+        Guid id,
+        IServersService serversService)
+    {
+        var result = await serversService.RefreshServerAsync(id);
         return result.IsFailed
             ? result.ToErrorResponse()
             : Results.Ok(result.Value);

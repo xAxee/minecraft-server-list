@@ -22,7 +22,7 @@ extensions:
     openapi:
       - sourceUrl: http://localhost:5236/openapi/v1.json
         groupBy: tags
-        lastSyncDate: 2026-08-02T11:31:20.851Z
-        specHash: 4b1986a319f297328b5356550e1f4490
+        lastSyncDate: 2026-08-02T11:51:32.160Z
+        specHash: d9ba417d8cadce835c3b1ce1a22b017b
         autoCheck: true
         autoCheckInterval: 5

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MinecraftServerList.Application.Common.Errors;
 using MinecraftServerList.Application.Servers;
+using MinecraftServerList.Domain.Entities;
 using MinecraftServerList.Infrastructure.Persistence;
 using MinecraftServerList.Infrastructure.Servers;
 
@@ -113,6 +114,98 @@ public sealed class ServersServiceTests
             Assert.IsType<AppError>(Assert.Single(result.Errors)).Code);
     }
 
+    [Fact]
+    public async Task RefreshAsync_OnlineServer_UsesPersistedAddressAndUpdatesStatus()
+    {
+        await using var dbContext = CreateDbContext();
+        var server = CreatePersistedServer(
+            "stored.examplecraft.pl",
+            25570);
+        dbContext.Servers.Add(server);
+        await dbContext.SaveChangesAsync();
+        var statusClient = new StubStatusClient(
+            new ServerStatusSnapshot(
+                42,
+                200,
+                18,
+                "Paper 1.21.8",
+                772,
+                "Refreshed",
+                "data:image/png;base64,new"));
+        var service = CreateService(dbContext, statusClient);
+
+        var result = await service.RefreshServerAsync(server.Id);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("stored.examplecraft.pl", statusClient.LastHost);
+        Assert.Equal(25570, statusClient.LastPort);
+        Assert.True(result.Value.CurrentStatus?.IsOnline);
+        Assert.Equal(42, result.Value.CurrentStatus?.PlayersOnline);
+        Assert.Equal("Refreshed", result.Value.CurrentStatus?.Motd);
+        Assert.Equal(0, result.Value.CurrentStatus?.ConsecutiveFailures);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_StatusCheckFails_MarksServerOffline()
+    {
+        await using var dbContext = CreateDbContext();
+        var lastSuccessfulCheckAt = DateTimeOffset.UtcNow.AddMinutes(-5);
+        var server = CreatePersistedServer(
+            "offline.examplecraft.pl",
+            25565);
+        server.CurrentStatus = new ServerCurrentStatus
+        {
+            ServerId = server.Id,
+            IsOnline = true,
+            PlayersOnline = 10,
+            PlayersMax = 100,
+            LastCheckedAt = lastSuccessfulCheckAt,
+            LastSuccessfulCheckAt = lastSuccessfulCheckAt,
+            ConsecutiveFailures = 2
+        };
+        dbContext.Servers.Add(server);
+        await dbContext.SaveChangesAsync();
+        var service = CreateService(
+            dbContext,
+            new StubStatusClient(new InvalidOperationException("Server unavailable")));
+
+        var result = await service.RefreshServerAsync(server.Id);
+
+        Assert.True(result.IsSuccess);
+        Assert.False(result.Value.CurrentStatus?.IsOnline);
+        Assert.Null(result.Value.CurrentStatus?.PlayersOnline);
+        Assert.Equal(lastSuccessfulCheckAt, result.Value.CurrentStatus?.LastSuccessfulCheckAt);
+        Assert.Equal(3, result.Value.CurrentStatus?.ConsecutiveFailures);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_UnknownServer_ReturnsNotFoundWithoutStatusCheck()
+    {
+        await using var dbContext = CreateDbContext();
+        var statusClient = new StubStatusClient(
+            new ServerStatusSnapshot(0, 20, 10, "Vanilla", 772, string.Empty, null));
+        var service = CreateService(dbContext, statusClient);
+
+        var result = await service.RefreshServerAsync(Guid.NewGuid());
+
+        Assert.True(result.IsFailed);
+        Assert.Equal(
+            ErrorCode.ServerNotFound,
+            Assert.IsType<AppError>(Assert.Single(result.Errors)).Code);
+        Assert.Equal(0, statusClient.CallCount);
+    }
+
+    private static Server CreatePersistedServer(string host, int port)
+    {
+        return new Server
+        {
+            Name = host,
+            Slug = host.ToUpperInvariant(),
+            Host = host,
+            Port = port
+        };
+    }
+
     private static AppDbContext CreateDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
@@ -147,12 +240,16 @@ public sealed class ServersServiceTests
         }
 
         public int CallCount { get; private set; }
+        public string? LastHost { get; private set; }
+        public int? LastPort { get; private set; }
 
         public Task<ServerStatusSnapshot> GetStatusAsync(
             string host,
             int port)
         {
             CallCount++;
+            LastHost = host;
+            LastPort = port;
 
             return _exception is null
                 ? Task.FromResult(_status!)
