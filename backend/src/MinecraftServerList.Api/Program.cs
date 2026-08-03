@@ -8,6 +8,7 @@ using MinecraftServerList.Infrastructure.Servers;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options
         .UseNpgsql(
@@ -19,6 +20,8 @@ builder.Services.AddScoped<IServersService, ServersService>();
 builder.Services.AddSingleton<IServerStatusClient, MinecraftServerStatusClient>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

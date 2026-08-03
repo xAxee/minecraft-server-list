@@ -132,8 +132,7 @@ namespace MinecraftServerList.Infrastructure.Persistence.Migrations
                         .HasColumnName("protocol_version");
 
                     b.Property<string>("VersionName")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("text")
                         .HasColumnName("version_name");
 
                     b.HasKey("ServerId")
