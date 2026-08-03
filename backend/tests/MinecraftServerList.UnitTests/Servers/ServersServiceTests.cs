@@ -39,6 +39,10 @@ public sealed class ServersServiceTests
             server.CurrentStatus!.LastSuccessfulCheckAt!.Value,
             beforeCreate,
             afterCreate);
+        Assert.InRange(
+            server.NextCheckAt,
+            beforeCreate.AddMinutes(1),
+            afterCreate.AddMinutes(1));
         Assert.Equal(1, await dbContext.Servers.CountAsync());
     }
 
@@ -49,14 +53,20 @@ public sealed class ServersServiceTests
         var service = CreateService(
             dbContext,
             new StubStatusClient(new InvalidOperationException("Server unavailable")));
+        var beforeCreate = DateTimeOffset.UtcNow;
 
         var result = await service.CreateServerAsync(
             new ServerCreateDto("offline.examplecraft.pl", 25565));
+        var afterCreate = DateTimeOffset.UtcNow;
         var server = result.Value;
 
         Assert.False(server.CurrentStatus?.IsOnline);
         Assert.Equal(1, server.CurrentStatus?.ConsecutiveFailures);
         Assert.Null(server.CurrentStatus?.LastSuccessfulCheckAt);
+        Assert.InRange(
+            server.NextCheckAt,
+            beforeCreate.AddMinutes(3),
+            afterCreate.AddMinutes(5));
     }
 
     [Fact]

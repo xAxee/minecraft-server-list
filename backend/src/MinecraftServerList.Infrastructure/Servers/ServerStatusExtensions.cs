@@ -32,6 +32,7 @@ internal static class ServerStatusExtensions
             currentStatus.LastCheckedAt = checkedAt;
             currentStatus.LastSuccessfulCheckAt = checkedAt;
             currentStatus.ConsecutiveFailures = 0;
+            server.NextCheckAt = checkedAt.AddMinutes(1);
         }
         catch
         {
@@ -47,6 +48,8 @@ internal static class ServerStatusExtensions
             currentStatus.Favicon = null;
             currentStatus.LastCheckedAt = checkedAt;
             currentStatus.ConsecutiveFailures++;
+            server.NextCheckAt = checkedAt.AddMinutes(
+                Random.Shared.Next(3, 6));
         }
 
         server.CurrentStatus = currentStatus;
