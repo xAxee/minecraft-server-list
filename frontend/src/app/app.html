@@ -1,1 +1,20 @@
+<header class="site-header">
+  <div class="site-header__content">
+    <a class="brand" routerLink="/servers" aria-label="Minecraft Server List — strona główna">
+      <span class="brand__name">Minecraft<span>Lista</span></span>
+    </a>
+
+    <nav aria-label="Główna nawigacja">
+      <a
+        routerLink="/servers/add"
+        routerLinkActive="nav-link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+      >
+        Dodaj serwer
+      </a>
+    </nav>
+  </div>
+</header>
+
 <router-outlet />

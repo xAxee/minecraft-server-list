@@ -1,0 +1,94 @@
+<main class="servers-page">
+  <section class="hero" aria-labelledby="servers-heading">
+    <p class="eyebrow">Serwery Minecraft</p>
+    <h1 id="servers-heading">Lista serwerów minecraft</h1>
+  </section>
+
+  <section class="list-section" aria-label="Lista serwerów">
+    <label class="search">
+      <span class="search__icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Szukaj serwera</span>
+      <input
+        type="search"
+        placeholder="Szukaj po nazwie, adresie, MOTD lub wersji..."
+        autocomplete="off"
+        [(ngModel)]="search"
+      />
+      @if (search) {
+        <button type="button" aria-label="Wyczyść wyszukiwanie" (click)="search = ''">×</button>
+      }
+    </label>
+
+    @if (isLoading) {
+      <div class="server-list" aria-label="Ładowanie serwerów" aria-busy="true">
+        @for (item of [1, 2, 3, 4]; track item) {
+          <div class="server-card server-card--skeleton">
+            <span class="skeleton skeleton--icon"></span>
+            <span class="skeleton skeleton--content"></span>
+            <span class="skeleton skeleton--stats"></span>
+          </div>
+        }
+      </div>
+    } @else if (loadError; as error) {
+      <div class="state-card state-card--error">
+        <span class="state-card__icon" aria-hidden="true">!</span>
+        <h2>Coś poszło nie tak</h2>
+        <p>{{ error.message }}</p>
+        <button type="button" (click)="reload()">Spróbuj ponownie</button>
+      </div>
+    } @else if (filteredServers().length === 0) {
+      <div class="state-card">
+        <span class="state-card__icon" aria-hidden="true">⌕</span>
+        @if (search) {
+          <h2>Brak pasujących serwerów</h2>
+          <p>Spróbuj krótszej frazy albo wyszukaj po adresie serwera.</p>
+          <button type="button" (click)="search = ''">Wyczyść wyszukiwanie</button>
+        } @else {
+          <h2>Lista czeka na pierwszy serwer</h2>
+          <p>Dodaj adres, a od razu sprawdzimy jego status.</p>
+          <a routerLink="/servers/add">Dodaj pierwszy serwer</a>
+        }
+      </div>
+    } @else {
+      <div class="server-list">
+        @for (server of filteredServers(); track server.id) {
+          <article
+            class="server-card"
+            [class.server-card--offline]="!server.currentStatus?.isOnline"
+          >
+            <div class="server-icon" aria-hidden="true">
+              @if (faviconUrl(server); as favicon) {
+                <img [src]="favicon" alt="" width="64" height="64" />
+              } @else {
+                <span>MC</span>
+              }
+            </div>
+
+            <div class="server-main">
+              <h2>{{ server.name }}</h2>
+              <p class="server-motd">
+                @for (segment of motd(server); track $index) {
+                  <span [style.color]="segment.color">{{ segment.text }}</span>
+                }
+              </p>
+            </div>
+
+            <div class="player-stat">
+              <div class="player-stat__value">
+                <strong>{{ playersOnline(server).toLocaleString('pl-PL') }}</strong>
+                <span>/ {{ playersMax(server) }}</span>
+              </div>
+              <div class="player-stat__ping">
+                <i
+                  aria-hidden="true"
+                  [class.player-stat__ping-dot--online]="server.currentStatus?.isOnline"
+                ></i>
+                <strong> {{ server.currentStatus?.latencyMs ?? 'N/A' }} ms </strong>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

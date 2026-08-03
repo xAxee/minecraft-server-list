@@ -51,9 +51,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(status => status.ServerId)
                 .ValueGeneratedNever();
 
-            entity.Property(status => status.VersionName)
-                .HasMaxLength(100);
-
             entity.Property(status => status.ConsecutiveFailures)
                 .HasDefaultValue(0);
 

@@ -1,0 +1,72 @@
+<main class="add-page">
+  <section class="form-card" aria-labelledby="add-server-heading">
+    <div class="form-card__header">
+      <span class="form-card__icon" aria-hidden="true">+</span>
+      <h1 id="add-server-heading">Dodaj serwer</h1>
+    </div>
+
+    @if (submitError; as error) {
+      <div class="problem-alert" role="alert">
+        <span aria-hidden="true">!</span>
+        <div>
+          <strong>Nie udało się dodać serwera</strong>
+          <p>{{ error }}</p>
+        </div>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="host">Adres serwera <span>*</span></label>
+        <input
+          id="host"
+          type="text"
+          formControlName="host"
+          autocomplete="url"
+          placeholder="np. play.example.pl"
+          [class.input--invalid]="hostError()"
+          [attr.aria-invalid]="hostError() ? true : null"
+          [attr.aria-describedby]="hostError() ? 'host-error' : 'host-help'"
+        />
+        @if (hostError(); as error) {
+          <p id="host-error" class="field__error">{{ error }}</p>
+        } @else {
+          <p id="host-help" class="field__help">Domena lub adres IP</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="port">Port <span>*</span></label>
+        <input
+          id="port"
+          type="number"
+          formControlName="port"
+          inputmode="numeric"
+          min="1"
+          max="65535"
+          placeholder="25565"
+          [class.input--invalid]="portError()"
+          [attr.aria-invalid]="portError() ? true : null"
+          [attr.aria-describedby]="portError() ? 'port-error' : 'port-help'"
+        />
+        @if (portError(); as error) {
+          <p id="port-error" class="field__error">{{ error }}</p>
+        } @else {
+          <p id="port-help" class="field__help">Domyślny port Minecraft Java to 25565.</p>
+        }
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/servers">Anuluj</a>
+        <button type="submit" [disabled]="isSubmitting">
+          @if (isSubmitting) {
+            <span class="spinner" aria-hidden="true"></span>
+            Sprawdzamy serwer...
+          } @else {
+            Dodaj
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+</main>
